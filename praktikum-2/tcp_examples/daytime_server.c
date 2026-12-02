@@ -89,9 +89,12 @@ main(int argc, char **argv)
         //LAB A2: RFC 867: al conectarse el cliente, se le envía la fecha y la hora
         //LAB    client_fd: conexión de este cliente; buf y len: el texto y su longitud.
         //LAB    No espera ninguna petición: basta con que el cliente se conecte. >= 0: se envió todo.
-         if (Send_all(client_fd, buf, len) >= 0) {
+        if (Send_all(client_fd, buf, len) >= 0 && Shutdown(client_fd, SHUT_WR) == 0) {
             printf("Sent time to client.\n");
             fflush(stdout);
+            
+            while (Recv(client_fd, buf, sizeof(buf), 0) > 0)
+            ;
         }
 
         //LAB A2: RFC 867: el servidor cierra la conexión después de enviar la hora
