@@ -46,8 +46,11 @@ typedef int socklen_t;
 #endif
 
 #define BUFFER_SIZE (1 << 16)
+//#define MESSAGE_SIZE (9000)
+//#define MESSAGE_SIZE (9216)
+//#define MESSAGE_SIZE (9217)
 //#define MESSAGE_SIZE (60000)
-//#define MESSAGE_SIZE (65535)
+//#define MESSAGE_SIZE (65507)
 #define MESSAGE_SIZE (65508)
 
 int main(int argc, char **argv)
@@ -75,7 +78,7 @@ int main(int argc, char **argv)
 
     memset(&server_addr, 0, sizeof(server_addr));
     server_addr.sin_family = AF_INET;
-    server_addr.sin_port = htons(7);
+    server_addr.sin_port = htons(7007);
 
     if (inet_pton(AF_INET, argv[1],
                   &server_addr.sin_addr) != 1)

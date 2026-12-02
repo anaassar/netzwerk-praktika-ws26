@@ -57,10 +57,12 @@ main(void)
 #endif
 
     server_addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    server_addr.sin_port = htons(7);
+    server_addr.sin_port = htons(7007);
 
     Bind(fd, (struct sockaddr *)&server_addr,
         sizeof(server_addr));
+
+    printf("Echo server listening on port %d\n", ntohs(server_addr.sin_port));
 
     for (;;) {
         addr_len = sizeof(client_addr);

@@ -9,8 +9,6 @@
 #include <stdlib.h>
 #include "Socket.h"
 
-//LAB A3: Servidor discard: puerto estándar 9 (RFC 863)
-//LAB    Se usa si no se indica otro puerto como argumento. Es menor que 1024: necesita privilegios.
 #define DISCARD_PORT (9)
 #define BUFFER_SIZE  (1<<16)
 
@@ -65,28 +63,17 @@ main(int argc, char **argv)
     for (;;) {
         //EXP: select() modifica el conjunto que recibe, por eso le pasamos una copia de master.
         readfds = master;
-        //LAB A3: Varios clientes mediante select()
-        //LAB    Un solo hilo espera a la vez al socket de escucha y a todos los clientes.
-        //LAB    max_fd + 1: revisa los descriptores de 0 a max_fd.
-        //LAB    &readfds: copia de master; al volver contiene solo los que están listos para leer.
-        //LAB    NULL (writefds), NULL (exceptfds): no vigilamos escritura ni excepciones.
-        //LAB    NULL (timeout): espera sin límite de tiempo.
+
         Select(max_fd + 1, &readfds, NULL, NULL, NULL);
 
-        for (i = 0; i <= max_fd; i++) {
+        for (i = 0; i <= max_fd; i++) { // recorre todos los números de socket, del 0 hasta `max_fd
             if (!FD_ISSET(i, &readfds)) {
                 continue;
             }
 
             if (i == fd) {
                 //EXP: Actividad en el socket de escucha = cliente nuevo.
-                //LAB A3: Varios clientes: acepta un cliente nuevo
-                //LAB    Accept(fd, NULL, NULL) saca una conexión de la cola de listen() y espera si no hay ninguna:
-                //LAB    fd: socket de escucha; sigue abierto para aceptar más clientes.
-                //LAB    NULL, NULL: no pedimos la dirección ni el tamaño de la dirección del cliente.
-                //LAB    client_fd: descriptor nuevo, solo para hablar con este cliente.
-                //LAB    Solo se llama si select() marcó fd, así que normalmente no bloquea a los otros clientes.
-                client_fd = Accept(fd, NULL, NULL);
+               client_fd = Accept(fd, NULL, NULL);
 
                 if (client_fd < 0) {
                     continue;
@@ -99,9 +86,6 @@ main(int argc, char **argv)
                     continue;
                 }
 
-                //LAB A3: Varios clientes: select() vigila también a este
-                //LAB    FD_SET(descriptor, conjunto) añade client_fd a master.
-                //LAB    master guarda todos los sockets vigilados; en cada vuelta se copia a readfds, que select() modifica.
                 FD_SET(client_fd, &master);
 
                 if (client_fd > max_fd) {
@@ -112,9 +96,6 @@ main(int argc, char **argv)
                 fflush(stdout);
             } else {
                 //EXP: Datos de un cliente: se leen y se descartan (RFC 863).
-                //LAB A3: Discard: lee los datos del cliente y los descarta
-                //LAB    i: cliente que select() marcó como listo; buf, sizeof(buf): dónde leer y máximo de bytes; 0: sin opciones.
-                //LAB    Si len > 0, el bucle continúa sin usar buf: eso es descartar. Si len <= 0, el cliente se fue.
                 len = Recv(i, buf, sizeof(buf), 0);
 
                 if (len > 0) {
