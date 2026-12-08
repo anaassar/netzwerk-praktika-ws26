@@ -8,3 +8,11 @@
 ## /praktikum-2
 - tcp_examples
 - P2.txt
+
+## /praktikum-3
+- tcp_examples
+- P3.txt
+
+## /praktikum-4
+- gamepeer
+- P4.txt

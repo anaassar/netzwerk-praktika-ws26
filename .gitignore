@@ -9,6 +9,8 @@ daytime_server
 discard_server
 getaddresses
 chargen_server
+cblibtest
+4clibtest
 
 # Archivos objeto y dependencias
 *.o

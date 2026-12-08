@@ -1,0 +1,21 @@
+## praktikum 4: Gamepeer (Vier gewinnt / 4 en raya) sobre UDP
+
+### archivos (gamepeer/)
+- cblib.c/.h, cblibtest.c   -> bucle de eventos con callbacks y timers (del profesor)
+- 4clib.c/.h, 4clibtest.c   -> logica del tablero 6x7 (del profesor)
+- Socket.c/.h               -> wrappers UDP de praktikum-1/udp_examples
+- gamepeer.c                -> (pendiente) se agrega en la tarea 3
+
+### compile
+sh bootstrap
+./configure
+make
+
+o, a mano:
+gcc -Wall -std=c99 -pedantic cblibtest.c cblib.c -o cblibtest
+gcc -Wall -std=c99 -pedantic 4clibtest.c 4clib.c -o 4clibtest
+
+### run
+### aufgabe 1
+./cblibtest
+./4clibtest
