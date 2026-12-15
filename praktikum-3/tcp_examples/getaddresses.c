@@ -19,7 +19,7 @@ main(int argc, char **argv)
     struct addrinfo hints, *result, *rp;
     struct sockaddr_in6 *addr6;
     char host[HOST_SIZE];
-    char plain[INET6_ADDRSTRLEN];
+    char plain[INET6_ADDRSTRLEN]; 
 
     //LAB A2: Acepta un nombre de host como argumento
     //LAB    argc = 2: argv[0] es el programa y argv[1] el nombre de host.
@@ -28,7 +28,7 @@ main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    memset(&hints, 0, sizeof(hints));
+    memset(&hints, 0, sizeof(hints)); 
 
     //EXP: AF_UNSPEC pide direcciones IPv4 e IPv6.
     //LAB A2: Todas las direcciones: IPv4 e IPv6
@@ -50,7 +50,7 @@ main(int argc, char **argv)
     //LAB A2: Todas las direcciones asociadas al host
     //LAB    result: primer elemento; rp->ai_next: el siguiente; NULL: fin de la lista.
     for (rp = result; rp != NULL; rp = rp->ai_next) {
-        if (rp->ai_family != AF_INET && rp->ai_family != AF_INET6) {
+        if (rp->ai_family != AF_INET && rp->ai_family != AF_INET6) { //solo IPv4 e IPv6, no AF_UNIX ni otros
             continue;
         }
 
@@ -68,21 +68,7 @@ main(int argc, char **argv)
         //LAB    Primer %s: la familia, elegida con ?: según ai_family; segundo %s: la IP en texto.
         printf("%s %s\n", rp->ai_family == AF_INET ? "IPv4" : "IPv6", host);
 
-        //EXP: Solo en link-local comparamos con inet_ntop(): recibe solo los 16 bytes
-        //EXP: de la direccion, no sin6_scope_id, y por eso no puede mostrar la interfaz.
-        if (rp->ai_family == AF_INET6) {
-            addr6 = (struct sockaddr_in6 *)rp->ai_addr;
 
-            if (IN6_IS_ADDR_LINKLOCAL(&addr6->sin6_addr) &&
-                //LAB A2: Diferencia entre inet_ntop() y getnameinfo() con link-local
-                //LAB    AF_INET6: familia; &addr6->sin6_addr: solo los 16 bytes de la dirección.
-                //LAB    plain, sizeof(plain): dónde escribir el texto y su tamaño; NULL indicaría un error.
-                //LAB    No recibe sin6_scope_id, por eso muestra fe80::1 sin la interfaz.
-                inet_ntop(AF_INET6, &addr6->sin6_addr, plain, sizeof(plain)) != NULL) {
-                printf("     inet_ntop(): %s (scope id %lu)\n",
-                       plain, (unsigned long)addr6->sin6_scope_id);
-            }
-        }
     }
 
     //EXP: Libera la lista reservada por getaddrinfo().

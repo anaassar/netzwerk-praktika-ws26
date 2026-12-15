@@ -11,6 +11,7 @@ getaddresses
 chargen_server
 cblibtest
 4clibtest
+praktikum-4/gamepeer/gamepeer
 
 # Archivos objeto y dependencias
 *.o

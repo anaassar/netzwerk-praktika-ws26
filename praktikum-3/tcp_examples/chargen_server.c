@@ -131,7 +131,7 @@ main(int argc, char **argv)
     //LAB    sizeof(off): tamaño del valor, porque la opción se pasa como puntero genérico (void *).
     //LAB    Es necesario porque el valor por defecto depende del sistema: en FreeBSD 1, en Linux (WSL) 0.
     Setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, &off, sizeof(off));
-    Setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+    Setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on)); 
 
     //EXP: memset deja sin6_addr = :: (todas las direcciones locales).
     memset(&server_addr, 0, sizeof(server_addr));

@@ -1,21 +1,72 @@
-## praktikum 4: Gamepeer (Vier gewinnt / 4 en raya) sobre UDP
+## praktikum 4: Gamepeer (Vier gewinnt) sobre UDP
 
 ### archivos (gamepeer/)
-- cblib.c/.h, cblibtest.c   -> bucle de eventos con callbacks y timers (del profesor)
-- 4clib.c/.h, 4clibtest.c   -> logica del tablero 6x7 (del profesor)
-- Socket.c/.h               -> wrappers UDP de praktikum-1/udp_examples
-- gamepeer.c                -> (pendiente) se agrega en la tarea 3
+- cblib.c/.h, cblibtest.c   -> bucle de eventos con callbacks y timers
+- 4clib.c/.h, 4clibtest.c   -> logica del tablero 6x7
+- Socket.c/.h               
+- gamepeer.c                
 
 ### compile
+cd gamepeer
 sh bootstrap
 ./configure
 make
 
+(Makefile.am construye cblibtest, 4clibtest y gamepeer;
+ gamepeer.c compila sin warnings con -Wall -std=c99 -pedantic)
+
 o, a mano:
 gcc -Wall -std=c99 -pedantic cblibtest.c cblib.c -o cblibtest
 gcc -Wall -std=c99 -pedantic 4clibtest.c 4clib.c -o 4clibtest
+gcc -Wall -std=c99 -pedantic gamepeer.c Socket.c cblib.c 4clib.c -o gamepeer
 
 ### run
 ### aufgabe 1
 ./cblibtest
 ./4clibtest
+
+### aufgabe 3: gamepeer
+uso: ./gamepeer <puerto_local> <ip_peer> <puerto_peer> <1|2>
+- jugador 1 = X, empieza; jugador 2 = O
+- se juega escribiendo una columna 0-6 y Enter
+
+ejemplo (dos terminales, misma maquina):
+./gamepeer 5001 127.0.0.1 5002 1
+./gamepeer 5002 127.0.0.1 5001 2
+
+### decisiones de protocolo
+- todo en orden de red (big endian)
+- mensaje TLV: Type(16) Length(16) Payload, relleno con ceros a multiplo de 4
+  (Length = largo del payload sin relleno)
+- 0 MOVE(seq32, column8)         -> Length 5
+- 1 MOVE_ACK(seq32)              -> Length 4
+- 2 HEARTBEAT(datos)             -> solo se contesta, nunca se envia
+- 3 HEARTBEAT_RESP(eco de datos) -> se ignora al recibirlo
+- 4 ERROR(code32, ...)           -> se imprime el codigo
+- seq empieza en 0 en cada direccion y sube 1 por cada MOVE confirmado
+- ERROR que se envia:
+    1 = tipo desconocido   (extra: type16)
+    2 = longitud invalida  (extra: type16 + length16)
+    3 = MOVE invalido      (extra: seq32) -> fuera de turno, seq equivocado o columna invalida
+- MOVE repetido (seq = esperado-1): se vuelve a mandar el MOVE_ACK (el peer no recibio el ACK)
+- sin timer de retransmision (decision: version minima)
+- fin de partida: winner() o 42 jugadas (empate) -> imprime "You won." /
+  "You lost." / "Draw." y el programa termina; tambien termina con EOF en stdin
+
+### estados
+MY_TURN   -> espera columna por teclado, envia MOVE -> WAIT_ACK
+WAIT_ACK  -> espera MOVE_ACK con mi seq -> PEER_TURN
+PEER_TURN -> espera MOVE del peer con su seq, envia MOVE_ACK -> MY_TURN
+(fin de partida = exit)
+
+### pruebas (WSL, 127.0.0.1)
+1) partida completa con stdin por script:
+   ( for c in 0 0 0 0; do sleep 0.5; echo $c; done; sleep 1 ) | timeout 10 ./gamepeer 5001 127.0.0.1 5002 1
+   ( sleep 0.25; for c in 1 1 1; do sleep 0.5; echo $c; done; sleep 2 ) | timeout 10 ./gamepeer 5002 127.0.0.1 5001 2
+   -> jugador 1: "You won."   jugador 2: "You lost."   OK
+2) columna 9 -> "Invalid column."   OK
+3) paquetes enviados con python3 a un gamepeer (jugador 1, en su turno):
+   tipo 9 (struct.pack('!HH',9,0))           -> 000400060000000100090000  (ERROR 1)   OK
+   HEARTBEAT ('!HH',2,3 + b'abc\0')          -> 0003000361626300          (eco tipo 3) OK
+   MOVE con Length 3                         -> 000400080000000200000003  (ERROR 2)   OK
+   MOVE seq 0 col 3 cuando no es su turno    -> 000400080000000300000000  (ERROR 3)   OK

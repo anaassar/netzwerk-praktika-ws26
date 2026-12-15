@@ -89,7 +89,7 @@ main(int argc, char **argv)
     char buf[BUFFER_SIZE];
 
     //EXP: Host (nombre o IP) y servicio (nombre o numero de puerto) como argumentos.
-    //LAB A3: Acepta como argumentos el nombre de host del servidor y un nombre de servicio
+    //LAB: Acepta como argumentos el nombre de host del servidor y un nombre de servicio
     //LAB    argc = 3: argv[0] es el programa, argv[1] el host (o IP) y argv[2] el servicio (o puerto).
     if (argc != 3) {
         fprintf(stderr, "Usage: %s <host> <service>\n", argv[0]);
@@ -99,7 +99,7 @@ main(int argc, char **argv)
     //EXP: Si el servidor cierra mientras enviamos, Send() devuelve -1 (EPIPE) en vez de matar el proceso.
     signal(SIGPIPE, SIG_IGN);
 
-    //LAB A3: Usa el host y el servicio indicados
+    //LAB: A3 Usa el host y el servicio indicados
     //LAB    argv[1]: host; argv[2]: servicio.
     //LAB    fd: socket ya conectado, o -1 si no respondió ninguna dirección.
     fd = connect_to_host(argv[1], argv[2]);
