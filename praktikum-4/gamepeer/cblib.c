@@ -484,7 +484,7 @@ handle_event(void)
 		fprintf(stderr, "Handling timer event (%.*s).\n", MAX_DESCRIPTION_LENGTH, timer->description);
 #endif
 		(*timer->callback)(timer->arg);
-	} else {
+	} else if (n > 0) {
 		for (i = 0; i < FD_SETSIZE; i++) {
 			if ((cb[i].fd >= 0) && FD_ISSET(cb[i].fd, &rset)) {
 #ifdef DEBUG

@@ -34,6 +34,8 @@ ejemplo (dos terminales, misma maquina):
 ./gamepeer 5001 127.0.0.1 5002 1
 ./gamepeer 5002 127.0.0.1 5001 2
 
+./gamepeer 5001 192.168.1.106 5000 2
+
 ### decisiones de protocolo
 - todo en orden de red (big endian)
 - mensaje TLV: Type(16) Length(16) Payload, relleno con ceros a multiplo de 4

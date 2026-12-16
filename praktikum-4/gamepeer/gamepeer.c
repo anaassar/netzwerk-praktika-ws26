@@ -39,8 +39,8 @@ static int fd;
 static struct sockaddr_in peer;
 static enum state state;
 static int me, other;        /* PLAYER_1 o PLAYER_2 */
-static uint32_t my_seq;      /* seq de mi proximo MOVE */
-static uint32_t peer_seq;    /* seq que espero del peer */
+static uint32_t my_seq = 1;      /* seq de mi proximo MOVE */
+static uint32_t peer_seq = 1;    /* seq que espero del peer */
 static int moves;            /* jugadas hechas, 42 = tablero lleno */
 
 /* Arma el TLV con relleno a 4 bytes y lo envia al peer. */
